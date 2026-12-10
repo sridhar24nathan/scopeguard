@@ -1,0 +1,23 @@
+{
+  "name": "scopeguard-server",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch --env-file=.env src/index.js",
+    "test": "node --test",
+    "eval": "node --env-file=.env eval/run.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^9.0.0",
+    "mongoose": "^9.13.4",
+    "zod": "^4.6.7"
+  }
+}

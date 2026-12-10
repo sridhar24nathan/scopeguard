@@ -1,0 +1,27 @@
+# API on Render. Values marked sync: false are typed into Render's dashboard, never committed.
+services:
+  - type: web
+    name: scopeguard-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "2"
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: AGREEMENT_FILTER
+        value: "on"
+      - key: MONGODB_URI
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: BASE_URL
+        sync: false
