@@ -1,24 +1,31 @@
 import { Breakdown } from './price.jsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import { Capsule, Coin, Cube, Ring } from './shapes.jsx';
+import { Bubble, Coin, Scene, Stars } from './scene.jsx';
 import { api, rupees } from './api.js';
 import { useSession } from './session.js';
 import { useReveal } from './useReveal.js';
-import { CountUp, Demo, Ticker, Words } from './effects.jsx';
+import { CountUp, Ticker, Words } from './effects.jsx';
 
-const FEATURES = [
-  ['Scope check', 'Every request, checked against your agreement', 'Paste a client message in English, Hinglish or Tanglish. ScopeGuard splits it into separate asks and shows the agreed line each one hits or misses.'],
-  ['Change orders', 'Extra work, priced to the paise', 'Hours come from a three-point estimate, adjusted by your own past jobs. The price, and GST if you have a GSTIN, is worked out by code. Your client accepts by link, with no account.'],
-  ['Get paid', 'Due dates, reminders and proof', 'Record delivery, see when payment is due under the MSMED Act, send a polite reminder in three languages and print a hash-chained proof file.'],
+// The scroll story: each step lines up with one stage of the 3D scene next to it.
+const STEPS = [
+  ['1 · Message', 'A client message arrives', '“Site super ah iruku! Payment-ku UPI add pannunga, appuram footer la Insta link podunga.” Paste it in English, Hinglish or Tanglish. ScopeGuard splits it into separate asks.'],
+  ['2 · Scope check', 'Every ask meets your agreement', 'UPI payments hits line E1, “Online payments not included”, so it is extra work. The footer link sits inside S1. Fixed rules R1–R5 check the AI; an excluded line always wins.'],
+  ['3 · Price', 'Extra work, priced by code', 'Hours O 3, M 4, P 8 give 4.5 hours. At ₹500 an hour that is ₹2,250, plus ₹405 GST when you have a GSTIN: ₹2,655, counted in whole paise.'],
+  ['4 · Approval', 'Your client says yes on their phone', 'They open a single-use link, no account needed, tick “I approve this extra work at ₹2,655” and accept. Nothing is sent until you click Send.'],
+  ['5 · Proof', 'Every step is chained into proof', 'Scope saved, check run, order sent, accepted: each event is hashed onto the one before it. Print the proof file, see the payment due date and send a polite reminder.'],
+];
+const HERO_ASKS = [
+  ['Site super ah iruku!', 'b1', 0.35], ['Can you also add a blog?', 'b2', 0.6], ['Logo bhi bana do na', 'b3', 0.25],
+  ['Payment-ku UPI add pannunga', 'b4', 0.5], ['One more page please', 'b5', 0.3], ['Footer la Insta link podunga', 'b6', 0.7],
 ];
 const TRUST = [
-  ['cube', 'Numbered lines', 'Your agreement is saved as S, E and T lines. The AI may only cite a line number; you always see the line you saved.'],
-  ['ring', 'Fixed rules R1–R5', 'Plain code checks every answer. An excluded line beats an included one; no supporting line means “unclear”.'],
-  ['capsule', 'Asked three times', 'A firm verdict must come out the same in three runs. If not, you get one clear question for your client.'],
-  ['coin', 'Priced by code', 'The model never writes a price, link or email. Rupees are counted in whole paise on the server.'],
-  ['cube', 'Recorded acceptance', 'The client ticks and accepts by a single-use link. The exact text, time, IP and browser go into a hash-chained log.'],
-  ['ring', 'Nothing sent alone', 'Every reply and change order is a draft. Nothing reaches your client until you click Send.'],
+  ['S1', 'Numbered lines', 'Your agreement is saved as S, E and T lines. The AI may only cite a line number; you always see the line you saved.'],
+  ['R1–R5', 'Fixed rules R1–R5', 'Plain code checks every answer. An excluded line beats an included one; no supporting line means “unclear”.'],
+  ['×3', 'Asked three times', 'A firm verdict must come out the same in three runs. If not, you get one clear question for your client.'],
+  ['₹', 'Priced by code', 'The model never writes a price, link or email. Rupees are counted in whole paise on the server.'],
+  ['✓', 'Recorded acceptance', 'The client ticks and accepts by a single-use link. The exact text, time, IP and browser go into a hash-chained log.'],
+  ['Send', 'Nothing sent alone', 'Every reply and change order is a draft. Nothing reaches your client until you click Send.'],
 ];
 const FAQ = [
   ['How does ScopeGuard decide if a request is extra?', 'Your agreement is saved as numbered lines. The AI may only cite line numbers, then fixed rules check its answer: an excluded line beats an included one, no supporting line means “unclear”, and revision limits are counted from your records.'],
@@ -28,10 +35,8 @@ const FAQ = [
   ['Is the client’s approval a legal signature?', 'No. It is a recorded electronic acceptance with a hash-verified audit trail: the exact text shown, the time in UTC and IST, the IP address and the browser.'],
   ['Does it connect to WhatsApp?', 'Not yet. You paste the client’s message into ScopeGuard and send the approval link yourself.'],
 ];
-const Shape = ({ kind, ...props }) => ({ cube: <Cube {...props} />, ring: <Ring {...props} />, capsule: <Capsule {...props} />, coin: <Coin {...props} /> })[kind];
 
 export function Home() {
-  const features = useReveal();
   const number = useReveal();
   const trust = useReveal();
   const faq = useReveal();
@@ -39,30 +44,55 @@ export function Home() {
   const { hash } = useLocation();
   const { user } = useSession();
   const start = user ? '/app' : '/signup';
+  const root = useRef(null);
+  const story = useRef(null);
+  const [step, setStep] = useState(0);
   useEffect(() => { if (hash) document.querySelector(hash)?.scrollIntoView(); }, [hash]);
+
+  // Scroll drives the scene: --scroll moves the stars and hero bubbles, --sp (0–1) turns the story, and the step picks the stage.
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        root.current?.style.setProperty('--scroll', String(window.scrollY));
+        const box = story.current?.getBoundingClientRect();
+        if (!box) return;
+        const p = Math.min(1, Math.max(0, -box.top / Math.max(1, box.height - window.innerHeight)));
+        root.current.style.setProperty('--sp', p.toFixed(4));
+        setStep(Math.min(STEPS.length - 1, Math.round(p * (STEPS.length - 1))));
+      });
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, []);
+
   return (
-    <div className="fin">
-      <section className="panel p-hero">
-        <Cube size={130} className="s-tl" />
-        <Ring size={170} className="s-tr" />
-        <Capsule size={170} className="s-bl" />
-        <Coin size={120} className="s-br" />
+    <div className="fin" ref={root}>
+      <Stars />
+      <section className="p-hero">
+        <div className="hero-float" aria-hidden="true">
+          {HERO_ASKS.map(([text, place, depth]) => <Bubble key={text} text={text} className={`hb ${place}`} style={{ '--d': depth }} />)}
+          <Coin size={92} className="hc c1" style={{ '--d': 0.55 }} />
+          <Coin size={58} className="hc c2" style={{ '--d': 0.3 }} />
+        </div>
         <p className="intro">Introducing <span className="word-mark">SCOPEGUARD</span></p>
         <Words parts={[['From chat message to'], ['money received.', true]]} />
+        <p className="lead">Built for India’s freelancers and small web agencies: catch extra work in a client’s chat, price it, get it approved and get paid.</p>
         <Link to={start} className="button">Get started</Link>
         <p className="tiny">Free for one project · No card needed</p>
       </section>
 
-      <section className="panel p-features" id="how" ref={features}>
-        {FEATURES.map(([eyebrow, title, text], i) => (
-          <div className={`feature${i % 2 ? ' flip' : ''}`} key={eyebrow}>
-            <div className="copy" data-reveal>
+      <section className="story" id="how" ref={story}>
+        <div className="stage"><Scene step={step} /></div>
+        {STEPS.map(([eyebrow, title, text], i) => (
+          <div className={`step${i === step ? ' on' : ''}`} key={eyebrow}>
+            <div className="copy">
               <p className="eyebrow">{eyebrow}</p>
               <h2 className="fade">{title}</h2>
               <p>{text}</p>
-            </div>
-            <div className="visual" data-reveal>
-              {i === 0 ? <Demo /> : i === 1 ? <Coin size={190} /> : <Cube size={170} />}
             </div>
           </div>
         ))}
@@ -82,7 +112,7 @@ export function Home() {
         <div className="tiles">
           {TRUST.map(([kind, title, text]) => (
             <div className="tile" key={title} data-reveal>
-              <Shape kind={kind} size={64} />
+              <span className="glyph glass" aria-hidden="true">{kind}</span>
               <p className="t">{title}</p>
               <p>{text}</p>
             </div>
@@ -98,8 +128,8 @@ export function Home() {
       </section>
 
       <section className="panel p-cta" ref={cta}>
-        <Ring size={150} className="s-cl" />
-        <Capsule size={150} className="s-cr" />
+        <Bubble text="Can you also add a blog?" className="cb l" />
+        <Coin size={110} className="cc" />
         <h2 className="fade" data-reveal>Ready to get paid for the extra work?</h2>
         <p data-reveal>Start with one project free. Paste your first client message in a minute.</p>
         <Link to={start} className="button" data-reveal>Get started</Link>
