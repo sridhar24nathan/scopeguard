@@ -9,15 +9,15 @@ import { CountUp, Ticker, Words } from './effects.jsx';
 
 // The scroll story: each step lines up with one stage of the 3D scene next to it.
 const STEPS = [
-  ['1 · Message', 'A client message arrives', '“Site super ah iruku! Payment-ku UPI add pannunga, appuram footer la Insta link podunga.” Paste it in English, Hinglish or Tanglish. ScopeGuard splits it into separate asks.'],
+  ['1 · Message', 'A client message arrives', '“The site looks great! Please add UPI payments, and add an Instagram link in the footer.” Paste the message into ScopeGuard and it splits it into separate asks.'],
   ['2 · Scope check', 'Every ask meets your agreement', 'UPI payments hits line E1, “Online payments not included”, so it is extra work. The footer link sits inside S1. Fixed rules R1–R5 check the AI; an excluded line always wins.'],
   ['3 · Price', 'Extra work, priced by code', 'Hours O 3, M 4, P 8 give 4.5 hours. At ₹500 an hour that is ₹2,250, plus ₹405 GST when you have a GSTIN: ₹2,655, counted in whole paise.'],
   ['4 · Approval', 'Your client says yes on their phone', 'They open a single-use link, no account needed, tick “I approve this extra work at ₹2,655” and accept. Nothing is sent until you click Send.'],
   ['5 · Proof', 'Every step is chained into proof', 'Scope saved, check run, order sent, accepted: each event is hashed onto the one before it. Print the proof file, see the payment due date and send a polite reminder.'],
 ];
 const HERO_ASKS = [
-  ['Site super ah iruku!', 'b1', 0.35], ['Can you also add a blog?', 'b2', 0.6], ['Logo bhi bana do na', 'b3', 0.25],
-  ['Payment-ku UPI add pannunga', 'b4', 0.5], ['One more page please', 'b5', 0.3], ['Footer la Insta link podunga', 'b6', 0.7],
+  ['The site looks great!', 'b1', 0.35], ['Can you also add a blog?', 'b2', 0.6], ['Could you make a logo too?', 'b3', 0.25],
+  ['Please add UPI payments', 'b4', 0.5], ['One more page please', 'b5', 0.3], ['Add an Instagram link in the footer', 'b6', 0.7],
 ];
 const TRUST = [
   ['S1', 'Numbered lines', 'Your agreement is saved as S, E and T lines. The AI may only cite a line number; you always see the line you saved.'],

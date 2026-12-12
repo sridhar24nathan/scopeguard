@@ -21,7 +21,7 @@ export function Words({ parts }) {
   );
 }
 
-const MESSAGE = 'Bro, website la UPI payment option um add panna mudiyuma?';
+const MESSAGE = 'Can you add a UPI payment option to the website?';
 
 // A scripted illustration, labelled "Example" on screen. It does not call the AI.
 export function Demo() {
@@ -77,7 +77,7 @@ export function CountUp({ value }) {
   return rupees(shown);
 }
 
-const PHRASES = ['“Can you also add…”', '“Just one small change”', '“Ek logo bhi bana do”', '“Innum oru page venum”', '“It should be quick, no?”'];
+const PHRASES = ['“Can you also add…”', '“Just one small change”', '“Could you make a logo too?”', '“I need one more page”', '“It should be quick, no?”'];
 
 export function Ticker() {
   return (

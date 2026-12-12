@@ -43,7 +43,7 @@ export const Bubble = ({ text, className = '', style }) => (
   <div className={`bubble glass ${className}`} style={style} aria-hidden="true"><span className="dot" />{text}</div>
 );
 
-const ASKS = ['Site super ah iruku!', 'Payment-ku UPI add pannunga', 'Footer la Insta link podunga'];
+const ASKS = ['The site looks great!', 'Please add UPI payments', 'Add an Instagram link in the footer'];
 const PERT = [['O', 3], ['M', 4], ['P', 8]];
 const CHAIN = ['Scope saved', 'Check run', 'Order sent', 'Accepted'];
 
@@ -56,7 +56,7 @@ export function Scene({ step }) {
         <div className="o-laptop" data-on="0">
           <div className="lid"><div className="screen">
             <p className="app"><i />ScopeGuard</p>
-            <p className="msg">“Payment-ku UPI add pannunga…”</p>
+            <p className="msg">“Please add UPI payments…”</p>
             <p className="row"><span className="pill red">Out of scope · E1</span><span className="pill green">In scope · S1</span></p>
             <div className="bars">{[30, 52, 40, 70, 58, 84].map((h, n) => <b key={n} style={{ height: `${h}%` }} />)}</div>
           </div></div>
