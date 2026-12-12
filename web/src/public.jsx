@@ -12,11 +12,11 @@ export function Home() {
   return (
     <>
       <section className="hero">
-        <p className="pill"><span className="dot" />For India’s freelancers and micro businesses</p>
+        <p className="pill"><span className="dot" />Introducing <strong>ScopeGuard</strong><span className="wide">· for India’s freelancers</span></p>
         <Words parts={[['From chat message to'], ['money received.', true]]} />
         <p className="lead">Turn a chat deal into a confirmed agreement, charge for extra work, record delivery and know when payment is due, with a proof file if it is not.</p>
         <div className="row center">
-          <Link to="/signup" className="button big">Start from your chat →</Link>
+          <Link to="/signup" className="button big">Get started</Link>
           <Link to="/pricing" className="button ghost big">See pricing</Link>
         </div>
         <p className="tiny">Free for one project · No card needed</p>
