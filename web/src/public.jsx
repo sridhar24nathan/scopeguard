@@ -136,8 +136,19 @@ export function Home() {
       </section>
 
       <footer className="foot">
-        <span className="word-mark">SCOPEGUARD</span>
-        <span><Link to="/pricing">Pricing</Link> · <a href="#faq">FAQ</a> · AI can be wrong, so check every draft. Payment dates are estimates, not legal advice.</span>
+        <div className="foot-top">
+          <div>
+            <Link to="/" className="brand"><span className="mark" aria-hidden="true">S</span>ScopeGuard</Link>
+            <p>From chat message to money received.</p>
+          </div>
+          <nav aria-label="Footer">
+            <Link to="/#how">How it works</Link>
+            <Link to="/pricing">Pricing</Link>
+            <Link to="/#faq">FAQ</Link>
+            <Link to={start}>Get started</Link>
+          </nav>
+        </div>
+        <p className="foot-note">AI can be wrong, so check every draft before you send it. Payment dates, interest and GST are estimates, not legal or tax advice.</p>
       </footer>
     </div>
   );
