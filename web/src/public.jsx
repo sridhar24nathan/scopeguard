@@ -1,59 +1,115 @@
 import { Breakdown } from './price.jsx';
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
+import { Capsule, Coin, Cube, Ring } from './shapes.jsx';
 import { api, rupees } from './api.js';
 import { useSession } from './session.js';
 import { useReveal } from './useReveal.js';
 import { CountUp, Demo, Ticker, Words } from './effects.jsx';
 
+const FEATURES = [
+  ['Scope check', 'Every request, checked against your agreement', 'Paste a client message in English, Hinglish or Tanglish. ScopeGuard splits it into separate asks and shows the agreed line each one hits or misses.'],
+  ['Change orders', 'Extra work, priced to the paise', 'Hours come from a three-point estimate, adjusted by your own past jobs. The price, and GST if you have a GSTIN, is worked out by code. Your client accepts by link, with no account.'],
+  ['Get paid', 'Due dates, reminders and proof', 'Record delivery, see when payment is due under the MSMED Act, send a polite reminder in three languages and print a hash-chained proof file.'],
+];
+const TRUST = [
+  ['cube', 'Numbered lines', 'Your agreement is saved as S, E and T lines. The AI may only cite a line number; you always see the line you saved.'],
+  ['ring', 'Fixed rules R1–R5', 'Plain code checks every answer. An excluded line beats an included one; no supporting line means “unclear”.'],
+  ['capsule', 'Asked three times', 'A firm verdict must come out the same in three runs. If not, you get one clear question for your client.'],
+  ['coin', 'Priced by code', 'The model never writes a price, link or email. Rupees are counted in whole paise on the server.'],
+  ['cube', 'Recorded acceptance', 'The client ticks and accepts by a single-use link. The exact text, time, IP and browser go into a hash-chained log.'],
+  ['ring', 'Nothing sent alone', 'Every reply and change order is a draft. Nothing reaches your client until you click Send.'],
+];
+const FAQ = [
+  ['How does ScopeGuard decide if a request is extra?', 'Your agreement is saved as numbered lines. The AI may only cite line numbers, then fixed rules check its answer: an excluded line beats an included one, no supporting line means “unclear”, and revision limits are counted from your records.'],
+  ['Can the AI be wrong?', 'Yes. That is why a firm verdict must agree across three runs, unclear cases come with one clear question for your client, and nothing reaches your client until you click Send.'],
+  ['Which languages does it understand?', 'Client messages in English, Hinglish and Tanglish, in Roman, Devanagari or Tamil script. The site itself is in English for now.'],
+  ['How much does it cost?', 'Free for one project and 10 AI checks a month. Pro at ₹499 a month is planned; in early access no payment is taken.'],
+  ['Is the client’s approval a legal signature?', 'No. It is a recorded electronic acceptance with a hash-verified audit trail: the exact text shown, the time in UTC and IST, the IP address and the browser.'],
+  ['Does it connect to WhatsApp?', 'Not yet. You paste the client’s message into ScopeGuard and send the approval link yourself.'],
+];
+const Shape = ({ kind, ...props }) => ({ cube: <Cube {...props} />, ring: <Ring {...props} />, capsule: <Capsule {...props} />, coin: <Coin {...props} /> })[kind];
+
 export function Home() {
-  const section = useReveal();
+  const features = useReveal();
+  const number = useReveal();
   const trust = useReveal();
+  const faq = useReveal();
+  const cta = useReveal();
+  const { hash } = useLocation();
+  const { user } = useSession();
+  const start = user ? '/app' : '/signup';
+  useEffect(() => { if (hash) document.querySelector(hash)?.scrollIntoView(); }, [hash]);
   return (
-    <>
-      <section className="hero">
-        <p className="pill"><span className="dot" />Introducing <strong>ScopeGuard</strong><span className="wide">· for India’s freelancers</span></p>
+    <div className="fin">
+      <section className="panel p-hero">
+        <Cube size={130} className="s-tl" />
+        <Ring size={170} className="s-tr" />
+        <Capsule size={170} className="s-bl" />
+        <Coin size={120} className="s-br" />
+        <p className="intro">Introducing <span className="word-mark">SCOPEGUARD</span></p>
         <Words parts={[['From chat message to'], ['money received.', true]]} />
-        <p className="lead">Turn a chat deal into a confirmed agreement, charge for extra work, record delivery and know when payment is due, with a proof file if it is not.</p>
-        <div className="row center">
-          <Link to="/signup" className="button big">Get started</Link>
-          <Link to="/pricing" className="button ghost big">See pricing</Link>
-        </div>
+        <Link to={start} className="button">Get started</Link>
         <p className="tiny">Free for one project · No card needed</p>
-        <ul className="facts">
-          <li><strong>3 languages</strong><span>English, Hinglish, Tanglish</span></li>
-          <li><strong>R1–R5</strong><span>Fixed rules check the AI</span></li>
-          <li><strong>Paise-exact</strong><span>Prices worked out by code</span></li>
-          <li><strong>SHA-256</strong><span>Hash-chained proof file</span></li>
-        </ul>
-        <Demo />
+      </section>
+
+      <section className="panel p-features" id="how" ref={features}>
+        {FEATURES.map(([eyebrow, title, text], i) => (
+          <div className={`feature${i % 2 ? ' flip' : ''}`} key={eyebrow}>
+            <div className="copy" data-reveal>
+              <p className="eyebrow">{eyebrow}</p>
+              <h2 className="fade">{title}</h2>
+              <p>{text}</p>
+            </div>
+            <div className="visual" data-reveal>
+              {i === 0 ? <Demo /> : i === 1 ? <Coin size={190} /> : <Cube size={170} />}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="panel p-number" ref={number}>
+        <p className="aside" data-reveal>*The worked example, priced by code</p>
+        <h2 className="big" data-reveal><CountUp value={2655} /></h2>
+        <h4 data-reveal>4.5 hours × ₹500 = ₹2,250, plus ₹405 GST. Every rupee is traced to an agreed line, a fixed rule or your own records, never to “the AI said so”.</h4>
+        <Link to={start} className="button" data-reveal>Get started</Link>
       </section>
       <Ticker />
-      <section className="section" ref={section}>
-        <p className="pill light" data-reveal>How it works · 5 steps</p>
-        <h2 className="display" data-reveal>One record, <em>start to</em> payment.</h2>
-        <div className="grid steps">
-          <div className="card" data-reveal><span className="num">1</span><h3>Agree</h3><p>Paste the chat. AI drafts the scope, price and payment days. Your client confirms by link.</p></div>
-          <div className="card" data-reveal><span className="num">2</span><h3>Change</h3><p>New request? See the agreed line it hits or misses, and send a priced change order.</p></div>
-          <div className="card" data-reveal><span className="num">3</span><h3>Deliver</h3><p>Record what you handed over. The client accepts it or writes what is wrong.</p></div>
-          <div className="card" data-reveal><span className="num">4</span><h3>Collect</h3><p>See the due date, record payments and send a reminder in English, Hinglish or Tanglish.</p></div>
-          <div className="card" data-reveal><span className="num">5</span><h3>Prove</h3><p>A dated proof file where each entry is chained to the last, ready to print.</p></div>
+
+      <section className="panel p-trust" ref={trust}>
+        <p className="intro" data-reveal>Beyond a yes or no</p>
+        <h3 className="fade" data-reveal>Built so every verdict can be checked, not just trusted.</h3>
+        <div className="tiles">
+          {TRUST.map(([kind, title, text]) => (
+            <div className="tile" key={title} data-reveal>
+              <Shape kind={kind} size={64} />
+              <p className="t">{title}</p>
+              <p>{text}</p>
+            </div>
+          ))}
         </div>
-        <p className="tiny">AI can be wrong, so check every draft. Payment dates are estimates, not legal advice.</p>
       </section>
-      <section className="section" ref={trust}>
-        <p className="pill light" data-reveal>Why you can trust a verdict · Not “the AI said so”</p>
-        <h2 className="display" data-reveal>Every rupee <em>traced</em> to a line.</h2>
-        <div className="grid steps">
-          <div className="card" data-reveal><span className="num">S1 · E1 · T2</span><h3>Numbered lines</h3><p>Your agreement is saved as numbered lines. The AI may only cite a line number; you see the line you saved, never text the AI wrote.</p></div>
-          <div className="card" data-reveal><span className="num">R1–R5</span><h3>Fixed rules</h3><p>Plain code checks every answer. An excluded line beats an included one. No supporting line means “unclear”. Revision limits are counted from your records.</p></div>
-          <div className="card" data-reveal><span className="num">3 / 3</span><h3>Asked three times</h3><p>A firm verdict must come out the same in three separate runs. If the runs disagree, you get one clear question to ask your client instead.</p></div>
-          <div className="card" data-reveal><span className="num">O · M · P</span><h3>Priced by code</h3><p>Hours use a three-point estimate, adjusted by your own past jobs. The price is worked out in paise on our server; GST only with your GSTIN.</p></div>
-          <div className="card" data-reveal><span className="num">SHA-256</span><h3>Recorded acceptance</h3><p>The client ticks and accepts by a single-use link. The exact text, time and browser go into a hash-chained log you can print.</p></div>
+
+      <section className="panel p-faq" id="faq" ref={faq}>
+        <h2 className="fade" data-reveal>Popular questions</h2>
+        <div className="faq" data-reveal>
+          {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </div>
-        <p className="tiny">A recorded electronic acceptance with a hash-verified audit trail. It is not a legal signature.</p>
       </section>
-    </>
+
+      <section className="panel p-cta" ref={cta}>
+        <Ring size={150} className="s-cl" />
+        <Capsule size={150} className="s-cr" />
+        <h2 className="fade" data-reveal>Ready to get paid for the extra work?</h2>
+        <p data-reveal>Start with one project free. Paste your first client message in a minute.</p>
+        <Link to={start} className="button" data-reveal>Get started</Link>
+      </section>
+
+      <footer className="foot">
+        <span className="word-mark">SCOPEGUARD</span>
+        <span><Link to="/pricing">Pricing</Link> · <a href="#faq">FAQ</a> · AI can be wrong, so check every draft. Payment dates are estimates, not legal advice.</span>
+      </footer>
+    </div>
   );
 }
 

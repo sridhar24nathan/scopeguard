@@ -22,11 +22,24 @@ function Header() {
     setUser(null);
     navigate('/');
   }
+  // Clear over the top of the page, frosted once the page scrolls.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 24);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   return (
-    <header>
+    <header className={scrolled ? 'scrolled' : ''}>
       <Link to="/" className="brand"><span className="mark" aria-hidden="true">S</span>ScopeGuard</Link>
-      <nav>
+      <nav className="center" aria-label="Main">
+        <Link to="/">Home</Link>
+        <Link to="/#how">How it works</Link>
         <Link to="/pricing">Pricing</Link>
+        <Link to="/#faq">FAQ</Link>
+      </nav>
+      <nav aria-label="Account">
         {user ? (<><Link to="/app">Projects</Link><button className="link" onClick={logout}>Log out</button></>)
           : (<><Link to="/login">Log in</Link><Link to="/signup" className="button">Start free</Link></>)}
       </nav>
