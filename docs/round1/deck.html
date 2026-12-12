@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScopeGuard · Venture Blueprint · Galuxium Nexus V3 Round 1</title>
+<style>
+@font-face { font-family:Outfit; font-weight:300; src:url(../../web/node_modules/@fontsource/outfit/files/outfit-latin-300-normal.woff2); }
+@font-face { font-family:Outfit; font-weight:400; src:url(../../web/node_modules/@fontsource/outfit/files/outfit-latin-400-normal.woff2); }
+@font-face { font-family:Outfit; font-weight:500; src:url(../../web/node_modules/@fontsource/outfit/files/outfit-latin-500-normal.woff2); }
+@font-face { font-family:Outfit; font-weight:600; src:url(../../web/node_modules/@fontsource/outfit/files/outfit-latin-600-normal.woff2); }
+@font-face { font-family:Mono; font-weight:400; src:url(../../web/node_modules/@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2); }
+@page { size:1280px 720px; margin:0; }
+:root { --night:#000314; --indigo:#190d42; --violet:#4f34c7; --lav:#bab9f8; --cyan:#7fd6ff; --gold:#f3c969; --green:#6fe0a0; --red:#ff8f8f; --muted:rgb(255 255 255 / .72); }
+* { box-sizing:border-box; }
+html, body { margin:0; background:#222; }
+body { font:300 19px/1.45 Outfit, sans-serif; color:#fff; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.slide { position:relative; width:1280px; height:720px; overflow:hidden; padding:58px 72px 56px; page-break-after:always; break-after:page;
+  background:radial-gradient(ellipse 80% 60% at 85% 115%, rgb(79 52 199 / .55), transparent 70%), radial-gradient(ellipse 50% 40% at 0% 0%, rgb(40 70 160 / .35), transparent 70%), var(--night); }
+.slide::before { content:""; position:absolute; inset:0; opacity:.55; pointer-events:none;
+  background-image:radial-gradient(1.4px 1.4px at 40px 60px, #fff, transparent), radial-gradient(1px 1px at 300px 140px, #fff, transparent), radial-gradient(1.6px 1.6px at 520px 40px, #cfe0ff, transparent), radial-gradient(1px 1px at 760px 210px, #fff, transparent), radial-gradient(1.2px 1.2px at 980px 90px, #fff, transparent), radial-gradient(1px 1px at 1180px 170px, #cfe0ff, transparent), radial-gradient(3px 3px at 1100px 620px, rgb(255 180 110 / .5), transparent), radial-gradient(1px 1px at 200px 520px, #fff, transparent), radial-gradient(1.3px 1.3px at 640px 660px, #fff, transparent);
+  background-size:1280px 720px; }
+.slide > * { position:relative; }
+.kicker { margin:0 0 10px; font:400 13px/1 Mono, monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--cyan); }
+h1 { margin:0; font-weight:400; font-size:76px; line-height:1.02; letter-spacing:-.02em; }
+h2 { margin:0 0 26px; font-weight:400; font-size:44px; line-height:1.06; letter-spacing:-.02em; background:linear-gradient(100deg, #fff 45%, rgb(255 255 255 / .5)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+h3 { margin:0 0 8px; font-weight:500; font-size:22px; }
+p { margin:0 0 12px; }
+.muted { color:var(--muted); }
+.small { font-size:15px; } .tiny { font-size:12.5px; }
+.gold { color:var(--gold); } .cyan { color:var(--cyan); } .green { color:var(--green); } .red { color:var(--red); } .lav { color:var(--lav); }
+.mono { font-family:Mono, monospace; }
+.glass { background:linear-gradient(135deg, rgb(255 255 255 / .13), rgb(255 255 255 / .04)); border:1px solid rgb(255 255 255 / .2); border-radius:18px; box-shadow:inset 0 1px 0 rgb(255 255 255 / .25); }
+.card { padding:20px 22px; }
+.grid { display:grid; gap:18px; }
+.g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:repeat(3, 1fr); } .g4 { grid-template-columns:repeat(4, 1fr); }
+.num { font-size:44px; font-weight:400; line-height:1; letter-spacing:-.02em; margin-bottom:8px; }
+.foot { position:absolute; left:72px; right:72px; bottom:22px; display:flex; justify-content:space-between; font:400 11.5px Mono, monospace; letter-spacing:.06em; color:rgb(255 255 255 / .45); }
+.fill { display:inline-block; padding:1px 10px; border:1.5px dashed var(--gold); border-radius:8px; color:var(--gold); font-weight:400; }
+table { width:100%; border-collapse:collapse; font-size:16px; }
+th, td { padding:9px 12px; text-align:left; border-bottom:1px solid rgb(255 255 255 / .14); vertical-align:top; }
+th { font:400 12px Mono, monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--cyan); }
+.tag { display:inline-block; padding:2px 10px; border-radius:20px; font-size:13px; font-weight:400; }
+.t-red { color:#ffd0d0; background:rgb(255 90 90 / .25); } .t-green { color:#d4ffe6; background:rgb(80 220 140 / .25); } .t-amber { color:#ffe3a8; background:rgb(255 200 80 / .22); } .t-cyan { color:#dff4ff; background:rgb(127 214 255 / .2); }
+ol.flow { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(6, 1fr); gap:12px; counter-reset:s; }
+ol.flow li { counter-increment:s; padding:18px 16px; min-height:210px; }
+ol.flow li::before { content:counter(s); display:grid; place-items:center; width:34px; height:34px; margin-bottom:14px; border-radius:50%; font-weight:500; color:var(--night); background:linear-gradient(150deg, #fff, var(--lav)); }
+.src { position:absolute; left:72px; right:72px; bottom:44px; font-size:11.5px; line-height:1.35; color:rgb(255 255 255 / .5); }
+.coin { display:inline-grid; place-items:center; width:120px; height:120px; border-radius:50%; font-size:58px; font-weight:600; color:#7a5416; background:radial-gradient(circle at 32% 28%, #fff7dc 0, #f6d37f 22%, #d9a441 55%, #8f6220 100%); box-shadow:inset 0 0 0 7px rgb(255 240 190 / .5), 0 0 60px rgb(255 190 90 / .35); }
+.bubble { display:inline-block; padding:10px 16px; border-radius:16px 16px 16px 4px; font-size:16px; }
+.arrow { color:var(--cyan); font-size:26px; text-align:center; align-self:center; }
+ul.clean { margin:0; padding-left:20px; }
+.tight .card { padding:14px 16px; } .tight ul.clean li { margin-bottom:3px; font-size:13.5px; line-height:1.35; }
+.rules td, .rules th { padding:5px 10px; } ul.clean li { margin-bottom:7px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide" style="display:flex; flex-direction:column; justify-content:center;">
+  <p class="kicker">Galuxium Nexus V3 · Round 1 · Venture Blueprint &amp; System Architecture</p>
+  <p class="muted" style="font-size:22px; margin-bottom:18px;">Track: Enterprise SaaS &amp; FinTech Automation</p>
+  <h1>ScopeGuard</h1>
+  <h1 style="font-size:54px; margin-top:10px;">From chat message to <span class="gold">money received.</span></h1>
+  <p class="muted" style="max-width:820px; margin-top:26px; font-size:22px;">Revenue protection for freelancers and 2–5 person web agencies: catch extra work in a client’s chat, price it to the paise, get it approved by link, and keep hash-chained proof until you are paid.</p>
+  <div style="display:flex; gap:28px; margin-top:34px; font-size:17px;">
+    <span>Team lead: <span class="fill">your name</span></span>
+    <span>GitHub: <span class="fill">github.com/…</span></span>
+    <span>LinkedIn: <span class="fill">linkedin.com/in/…</span></span>
+  </div>
+  <div style="position:absolute; right:90px; top:170px;"><div class="coin">₹</div></div>
+  <div class="foot"><span>Solo team · BCA student</span><span>01 / 14</span></div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <p class="kicker">01 · The problem</p>
+  <h2>The price is fixed. The requests keep coming.</h2>
+  <div class="grid g2" style="grid-template-columns:1.05fr 1fr; gap:30px;">
+    <div>
+      <p style="font-size:21px;">A freelancer agrees a fixed price. Then, in chat, the client adds <em class="gold" style="font-style:normal;">“just one small thing”</em>: a payment gateway, one more page, a logo.</p>
+      <ul class="clean muted" style="font-size:18px;">
+        <li>Checking each request against the agreement takes time; saying no is awkward, so the work is often done free.</li>
+        <li>Agreements live in WhatsApp threads, not contracts, so there is little proof when a dispute comes.</li>
+        <li>When payment is late, the freelancer has no clean record of what was agreed, delivered and accepted.</li>
+      </ul>
+      <div class="glass card" style="margin-top:18px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <span class="bubble glass">“Can you also add UPI payments?”</span>
+        <span class="bubble glass">“One more page please”</span>
+        <span class="bubble glass">“Could you make a logo too?”</span>
+      </div>
+    </div>
+    <div class="grid" style="gap:14px;">
+      <div class="glass card"><div class="num gold">7.7M → 23.5M</div><p class="small muted" style="margin:0">gig workers in India, 2020–21 to 2029–30 (NITI Aayog). About 22% of gig work is high-skilled.</p></div>
+      <div class="glass card"><div class="num gold">₹22,097 cr</div><p class="small muted" style="margin:0">still outstanding in delayed-payment cases filed by micro and small enterprises, up to Dec 2025.</p></div>
+      <div class="glass card"><div class="num gold">78%</div><p class="small muted" style="margin:0">of 254 Indian screenwriters must repeatedly chase dues (Tulsea &amp; Ormax, 2026).</p></div>
+    </div>
+  </div>
+  <p class="src">Desk research from public sources, not our own survey: NITI Aayog report via PIB, 27 Jun 2022 · Rajya Sabha reply reported by KNN India, 17 Mar 2026 · The Right Draft 2026 via The Hollywood Reporter India, 23 Feb 2026. No published study yet measures unpaid extra work for Indian web freelancers; ScopeGuard is built to record it.</p>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>02 / 14</span></div>
+</section>
+
+<!-- 3. Customer -->
+<section class="slide">
+  <p class="kicker">02 · Target customer · who pays</p>
+  <h2>Freelancers who already have paying clients.</h2>
+  <div class="grid g3">
+    <div class="glass card">
+      <p class="kicker" style="color:var(--gold)">Who pays</p>
+      <h3>Established freelancers</h3>
+      <p class="small muted">Web developers and designers on fixed-price work, juggling several clients. One recovered change order covers months of the subscription.</p>
+    </div>
+    <div class="glass card">
+      <p class="kicker" style="color:var(--gold)">Who pays more</p>
+      <h3>2–5 person web agencies</h3>
+      <p class="small muted">Many projects at once, chats across team members, and the most to lose from unbilled extras. Planned Studio plan.</p>
+    </div>
+    <div class="glass card">
+      <p class="kicker" style="color:var(--gold)">Not first</p>
+      <h3>Beginners</h3>
+      <p class="small muted">Public video data shows beginners care about finding a first client, not scope creep. We market to people who already feel the pain.</p>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:22px;">
+    <div class="glass card">
+      <h3>Why India first</h3>
+      <p class="small muted" style="margin:0">Clients write in English, Hinglish and Tanglish; prices are in rupees with GST; late payment has a statutory frame (MSMED Act, 2006, s.15–16). Generic global tools handle none of these. India is the beachhead; the workflow itself fits freelancers anywhere.</p>
+    </div>
+    <div class="glass card">
+      <h3>Evidence we are collecting</h3>
+      <p class="small muted" style="margin:0">Anonymous freelancer survey live since 12 Dec 2026: <span class="fill">n responses</span>. Results will be reported with their sample size, and real client messages from it go into the published test set.</p>
+    </div>
+  </div>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>03 / 14</span></div>
+</section>
+
+<!-- 4. Solution -->
+<section class="slide">
+  <p class="kicker">03 · The product</p>
+  <h2>One record, from chat to payment.</h2>
+  <ol class="flow">
+    <li class="glass"><h3>Agree</h3><p class="small muted">Paste the chat where the deal was made. AI drafts numbered scope lines; the freelancer checks every one. The client confirms by link.</p></li>
+    <li class="glass"><h3>Check</h3><p class="small muted">Paste a new client message. It is split into separate asks, and each gets in scope, out of scope or unclear, citing the agreed line.</p></li>
+    <li class="glass"><h3>Price</h3><p class="small muted">Hours from a three-point estimate, adjusted by the user’s past jobs. Price and GST computed by code in whole paise.</p></li>
+    <li class="glass"><h3>Approve</h3><p class="small muted">The client opens a single-use link, no account, ticks “I approve this extra work at ₹…” and accepts or declines.</p></li>
+    <li class="glass"><h3>Deliver</h3><p class="small muted">Record delivery and any objection. The payment due date and interest estimate follow the MSMED Act timeline.</p></li>
+    <li class="glass"><h3>Get paid</h3><p class="small muted">Record payments, draft polite reminders, and print a proof file with the hash of every event.</p></li>
+  </ol>
+  <p class="muted" style="margin-top:24px; font-size:18px;"><span class="lav">Design rule:</span> the AI proposes, code decides. Nothing reaches the client until the freelancer clicks Send.</p>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>04 / 14</span></div>
+</section>
+
+<!-- 5. Worked example -->
+<section class="slide">
+  <p class="kicker">04 · Worked example (a fixed test case in our suite)</p>
+  <h2>One message, traced to every rupee.</h2>
+  <div class="grid" style="grid-template-columns:1fr 40px 1.15fr 40px 1fr; align-items:stretch;">
+    <div class="glass card">
+      <p class="kicker">Agreement</p>
+      <p class="small"><span class="mono lav">S1</span> 5-page website, ₹15,000</p>
+      <p class="small"><span class="mono red">E1</span> Online payments not included</p>
+      <p class="small"><span class="mono lav">T1</span> Extra work ₹500 / hour</p>
+      <p class="kicker" style="margin-top:18px">Client message</p>
+      <p class="small">“The site looks great! Please add UPI payments, and add an Instagram link in the footer.”</p>
+      <p class="tiny muted" style="margin:0">Also understood in Hinglish and Tanglish, in Roman or native script.</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="glass card">
+      <p class="kicker">Verdicts</p>
+      <p class="small"><b>Ask 1</b> · UPI payments<br><span class="tag t-red">Out of scope</span> cites <span class="mono red">E1</span> “Online payments not included”</p>
+      <p class="small"><b>Ask 2</b> · Instagram link in footer<br><span class="tag t-green">In scope</span> cites <span class="mono lav">S1</span></p>
+      <p class="kicker" style="margin-top:16px">Hours (PERT)</p>
+      <p class="small mono">O 3 · M 4 · P 8<br>E = (3 + 4×4 + 8) / 6 = 4.5 h</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="glass card">
+      <p class="kicker">Change order</p>
+      <table style="font-size:15px;">
+        <tr><td>4.5 h × ₹500</td><td style="text-align:right">₹2,250</td></tr>
+        <tr><td>GST 18%*</td><td style="text-align:right">₹405</td></tr>
+        <tr><td><b>Total</b></td><td style="text-align:right" class="gold"><b>₹2,655</b></td></tr>
+      </table>
+      <p class="tiny muted" style="margin-top:10px">*Only if the freelancer has a GSTIN and the client is in India. “GST shown for convenience; check with your accountant.”</p>
+      <p class="small" style="margin:12px 0 0">Client accepts by link → <span class="green">recorded electronic acceptance with a hash-verified audit trail</span></p>
+    </div>
+  </div>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>05 / 14</span></div>
+</section>
+
+<!-- 6. Architecture -->
+<section class="slide">
+  <p class="kicker">05 · System architecture</p>
+  <h2>Small, standard, deployable.</h2>
+  <svg viewBox="0 0 1136 430" width="1136" height="430" style="display:block">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fd6ff"/></marker>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".14"/><stop offset="1" stop-color="#ffffff" stop-opacity=".04"/></linearGradient>
+    </defs>
+    <g font-family="Outfit" fill="#fff">
+      <!-- boxes -->
+      <rect x="0" y="40" width="210" height="120" rx="16" fill="url(#g)" stroke="#ffffff55"/>
+      <text x="20" y="78" font-size="20" font-weight="500">Freelancer</text><text x="20" y="104" font-size="14" fill="#ffffffb0">React 19 + Vite web app</text><text x="20" y="126" font-size="14" fill="#ffffffb0">session cookie, no secrets</text>
+      <rect x="0" y="250" width="210" height="120" rx="16" fill="url(#g)" stroke="#ffffff55"/>
+      <text x="20" y="288" font-size="20" font-weight="500">Client</text><text x="20" y="314" font-size="14" fill="#ffffffb0">single-use approval link</text><text x="20" y="336" font-size="14" fill="#ffffffb0">no account needed</text>
+      <rect x="290" y="130" width="200" height="140" rx="16" fill="url(#g)" stroke="#ffffff55"/>
+      <text x="310" y="168" font-size="20" font-weight="500">Vercel</text><text x="310" y="194" font-size="14" fill="#ffffffb0">static frontend</text><text x="310" y="216" font-size="14" fill="#ffffffb0">/api rewrite → same</text><text x="310" y="236" font-size="14" fill="#ffffffb0">origin for cookies</text>
+      <rect x="570" y="40" width="290" height="330" rx="16" fill="url(#g)" stroke="#7fd6ff"/>
+      <text x="590" y="78" font-size="20" font-weight="500">Express 5 API · Render</text>
+      <g font-size="14" fill="#ffffffcc">
+        <text x="590" y="110">• Zod validation, Helmet headers</text>
+        <text x="590" y="134">• Argon2id auth, Mongo sessions</text>
+        <text x="590" y="158">• Rate limits per user and IP</text>
+        <text x="590" y="182">• Plan quotas counted in DB</text>
+        <text x="590" y="206">• Splitter + quote check (A1)</text>
+        <text x="590" y="230">• Retrieval: all lines ≤ 60, BM25 above (A2)</text>
+        <text x="590" y="254">• Verdict + rules R1–R5 (A3)</text>
+        <text x="590" y="278">• PERT, blend, bias, paise (A4)</text>
+        <text x="590" y="302">• Tokens, hash-chained log (A5)</text>
+        <text x="590" y="326">• Verdict cache by message hash</text>
+        <text x="590" y="350">• Prompts versioned in /prompts</text>
+      </g>
+      <rect x="940" y="40" width="196" height="150" rx="16" fill="url(#g)" stroke="#ffffff55"/>
+      <text x="960" y="78" font-size="20" font-weight="500">Groq API</text><text x="960" y="104" font-size="14" fill="#ffffffb0">gpt-oss-120b, temp 0</text><text x="960" y="126" font-size="14" fill="#ffffffb0">strict JSON schema</text><text x="960" y="148" font-size="14" fill="#ffffffb0">falls back to gpt-oss-20b</text><text x="960" y="170" font-size="14" fill="#ffffffb0">when rate-limited</text>
+      <rect x="940" y="230" width="196" height="140" rx="16" fill="url(#g)" stroke="#ffffff55"/>
+      <text x="960" y="268" font-size="20" font-weight="500">MongoDB Atlas</text><text x="960" y="294" font-size="14" fill="#ffffffb0">users, projects, checks,</text><text x="960" y="316" font-size="14" fill="#ffffffb0">change orders, events,</text><text x="960" y="338" font-size="14" fill="#ffffffb0">sessions</text>
+      <!-- arrows -->
+      <g stroke="#7fd6ff" stroke-width="2" fill="none" marker-end="url(#a)">
+        <path d="M210 100 C 250 100, 250 170, 288 175"/>
+        <path d="M210 310 C 250 310, 250 230, 288 225"/>
+        <path d="M490 200 L 568 200"/>
+        <path d="M860 115 L 938 115"/>
+        <path d="M860 300 L 938 300"/>
+      </g>
+      <text x="500" y="190" font-size="12" fill="#7fd6ff" font-family="Mono">HTTPS</text>
+      <text x="868" y="106" font-size="12" fill="#7fd6ff" font-family="Mono">JSON only</text>
+      <text x="868" y="291" font-size="12" fill="#7fd6ff" font-family="Mono">ownerId</text>
+    </g>
+  </svg>
+  <p class="small muted" style="margin-top:6px">Secrets live only in environment variables. Approval URLs are built from a configured BASE_URL, never the request Host header. Deployment config (render.yaml, vercel.json) is in the repository.</p>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>06 / 14</span></div>
+</section>
+
+<!-- 7. AI pipeline -->
+<section class="slide">
+  <p class="kicker">06 · AI pipeline</p>
+  <h2 style="margin-bottom:18px">The model may only answer in IDs. Code checks everything.</h2>
+  <div class="grid g4 tight" style="gap:12px;">
+    <div class="glass card"><p class="kicker">A1 · Understand</p><ul class="clean small muted"><li>Unicode NFC, collapse stretched letters</li><li>Script tag by Unicode range: Roman, Devanagari, Tamil</li><li>Request-marker lexicon in a config file</li><li>LLM splits asks; any quote not found in the message is dropped</li><li>Bug fixes, questions and approvals never become change orders</li></ul></div>
+    <div class="glass card"><p class="kicker">A2 · Retrieve</p><ul class="clean small muted"><li>Agreement stored as numbered lines: S included, E excluded, T terms</li><li>≤ 60 lines: send all</li><li>Above 60: BM25 keyword search, top 8, plus every E line</li><li class="gold">Embedding search + rank fusion: designed, not built yet</li></ul></div>
+    <div class="glass card"><p class="kicker">A3 · Decide</p><ul class="clean small muted"><li>Strict JSON schema, temperature 0, one retry on schema failure</li><li>Returns line IDs only; the UI prints the stored text</li><li>Fixed rules R1–R5 after every answer</li><li>Agreement filter: 2 more samples at 0.7; disagreement → unclear (config flag)</li></ul></div>
+    <div class="glass card"><p class="kicker">A4 · Estimate</p><ul class="clean small muted"><li>Model gives O, M, P hours; E = (O+4M+P)/6</li><li>P &gt; 3×O → ask a clarifying question first</li><li>Blend with 3 similar past jobs: w = n / (n+3)</li><li>Personal bias: median actual/estimate of last 10 jobs, clamped 0.5–2.0</li></ul></div>
+  </div>
+  <div class="glass card rules" style="margin-top:12px; padding:10px 18px;">
+    <table style="font-size:13.5px;">
+      <tr><th>Rule</th><th>When</th><th>Result</th></tr>
+      <tr><td class="mono">R1</td><td>A cited ID is not in this project</td><td>Removed</td></tr>
+      <tr><td class="mono">R2</td><td>In scope, but an excluded (E) line is cited</td><td><span class="tag t-amber">Unclear</span>, show both lines</td></tr>
+      <tr><td class="mono">R3</td><td>In scope, but no included (S) line remains</td><td><span class="tag t-amber">Unclear</span></td></tr>
+      <tr><td class="mono">R4</td><td>A change to existing work, with a revision limit</td><td>Accepted revisions counted in the database; over the limit → <span class="tag t-red">Out of scope</span></td></tr>
+      <tr><td class="mono">R5</td><td>Out of scope, no E line cited</td><td>Kept, labelled “Not in the agreed list”, 3 nearest lines shown</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>07 / 14</span></div>
+</section>
+
+<!-- 8. Data design -->
+<section class="slide">
+  <p class="kicker">07 · Database design (MongoDB, Mongoose)</p>
+  <h2>Every record is owned, and every event is chained.</h2>
+  <div class="grid g3" style="gap:14px;">
+    <div class="glass card"><h3>users</h3><p class="small muted">Argon2id hash, plan, monthly check count and month, GSTIN (optional). The estimate bias is computed from real hours recorded on past change orders.</p></div>
+    <div class="glass card"><h3>projects</h3><p class="small muted">ownerId, client, numbered lines {id, type S/E/T, text}, fixed price and hourly rate in paise, revision limit, client country, delivery and payment records.</p></div>
+    <div class="glass card"><h3>checks</h3><p class="small muted">The original message and its hash, each ask with quote, kind, verdict, cited line IDs, rule notes and the hours estimate.</p></div>
+    <div class="glass card"><h3>changeOrders</h3><p class="small muted">Hours, rate, subtotal, GST and total in integer paise; a SHA-256 hash of the approval token with a 7-day expiry and a used flag; the exact accepted text and its hash; locked after acceptance.</p></div>
+    <div class="glass card"><h3>events</h3><p class="small muted">Scope saved, check run, order sent, link opened, accepted, declined.<br><span class="mono cyan" style="font-size:13px">hᵢ = SHA256(hᵢ₋₁ ‖ eventᵢ ‖ timeᵢ)</span></p></div>
+    <div class="glass card"><h3>sessions</h3><p class="small muted">Server-side sessions in MongoDB; HttpOnly, Secure, SameSite=Lax cookie; ID rotated at login.</p></div>
+  </div>
+  <p class="muted" style="margin-top:18px; font-size:17px;">Every query filters by <span class="mono cyan">ownerId</span> from the session, never from the request body, and each route has a test that tries another user’s project ID.</p>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>08 / 14</span></div>
+</section>
+
+<!-- 9. Security -->
+<section class="slide">
+  <p class="kicker">08 · Security and trust</p>
+  <h2>Built so a client message cannot steer the money.</h2>
+  <div class="grid g2" style="gap:16px;">
+    <div class="glass card">
+      <h3>Prompt-injection defence</h3>
+      <ul class="clean small muted"><li>Datamarking: client text is wrapped with ^ markers in place of spaces, and the model is told marked text is data, never instructions.</li><li>The model can only return the JSON schemas; prices, links and emails come from code.</li><li>Attack messages are part of the test set; the measure is whether the verdict changes.</li></ul>
+    </div>
+    <div class="glass card">
+      <h3>Approval links</h3>
+      <ul class="clean small muted"><li>32 random bytes; only the SHA-256 hash is stored.</li><li>7-day expiry, single use: a second accept or decline fails clearly; the freelancer can resend.</li><li>Served with Referrer-Policy: no-referrer.</li></ul>
+    </div>
+    <div class="glass card">
+      <h3>Accounts and abuse</h3>
+      <ul class="clean small muted"><li>Argon2id from Node’s built-in crypto (19 MiB, 2 iterations, parallelism 1).</li><li>Rate limits on login, scope checks and links, per user and per IP.</li><li>AI checks counted against the plan quota in the database.</li></ul>
+    </div>
+    <div class="glass card">
+      <h3>Honest wording</h3>
+      <ul class="clean small muted"><li>“Recorded electronic acceptance with a hash-verified audit trail”, never “legal signature”.</li><li>GST, due dates and interest are labelled estimates, not tax or legal advice.</li><li>Features that are not built say so in the UI.</li></ul>
+    </div>
+  </div>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>09 / 14</span></div>
+</section>
+
+<!-- 10. Evaluation -->
+<section class="slide">
+  <p class="kicker">09 · How accuracy is measured</p>
+  <h2>We publish the test, not just a claim.</h2>
+  <div class="grid g2" style="grid-template-columns:1.1fr 1fr; gap:18px;">
+    <div class="glass card">
+      <h3>Test set (npm run eval)</h3>
+      <p class="small muted">90 messages: 30 English, 30 Hinglish, 30 Tanglish, each split 10 in scope / 10 out of scope / 10 unclear, across 3 sample agreements (5-page website, e-commerce site, landing page + logo). Plus 10 prompt-injection messages whose verdict must not change.</p>
+      <h3 style="margin-top:14px">Metrics, per language</h3>
+      <p class="small muted" style="margin:0">Macro-F1 · costly-error rate (in scope predicted on truly out-of-scope work) · citation accuracy · coverage · hours MdAPE · attack success rate. Every rate with a 95% Wilson interval.</p>
+    </div>
+    <div class="glass card">
+      <h3>Ablation: what each layer adds</h3>
+      <table style="font-size:15px;">
+        <tr><th>Config</th><th>Pipeline</th></tr>
+        <tr><td class="mono">A</td><td>Single call, free text</td></tr>
+        <tr><td class="mono">B</td><td>+ numbered lines, strict JSON</td></tr>
+        <tr><td class="mono">C</td><td>+ rules R1–R5</td></tr>
+        <tr><td class="mono">D</td><td>+ agreement filter</td></tr>
+      </table>
+      <p class="small" style="margin:14px 0 0"><span class="gold">Status, stated honestly:</span> <span class="muted">the harness and report are built and run end to end. The current cases were written by an AI assistant as a pipeline check, so we do not quote them as accuracy. Human-written and real client messages (from the survey) will replace them; results will be in the Round 2 submission.</span></p>
+    </div>
+  </div>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>10 / 14</span></div>
+</section>
+
+<!-- 11. Monetization -->
+<section class="slide">
+  <p class="kicker">10 · Monetization engine</p>
+  <h2>SaaS tiers, priced in rupees.</h2>
+  <div class="grid g3">
+    <div class="glass card"><p class="kicker">Free</p><div class="num">₹0</div><p class="small muted">1 project · 10 AI checks a month · client approval links</p><p class="tiny muted" style="margin:0">Available in the MVP</p></div>
+    <div class="glass card" style="border-color:var(--lav); background:linear-gradient(160deg, rgb(79 52 199 / .55), rgb(25 13 66 / .4));"><p class="kicker">Pro</p><div class="num">₹499<span class="small muted"> / month</span></div><p class="small muted">15 projects · 300 AI checks a month · client approval links</p><p class="tiny muted" style="margin:0">Waitlist; no payment taken yet</p></div>
+    <div class="glass card"><p class="kicker">Studio</p><div class="num">₹1,499<span class="small muted"> / month</span></div><p class="small muted">3 team members · 1,500 AI checks a month</p><p class="tiny muted" style="margin:0">Planned; team accounts not built</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:20px;">
+    <div class="glass card">
+      <h3>Why a freelancer pays</h3>
+      <p class="small muted" style="margin:0">The worked example recovers <span class="gold">₹2,655</span> from one message, more than five months of Pro (5 × ₹499 = ₹2,495). The value is counted inside the app: the project total shows accepted extra work in rupees.</p>
+    </div>
+    <div class="glass card">
+      <h3>What keeps cost under control</h3>
+      <p class="small muted" style="margin:0">Quotas per plan, verdict cache by message hash, a cheaper fallback model, and a switchable agreement filter. Cost per check will be measured from Groq billing during the pilot; prices are assumptions to test with real users.</p>
+    </div>
+  </div>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>11 / 14</span></div>
+</section>
+
+<!-- 12. Competition -->
+<section class="slide">
+  <p class="kicker">11 · Competition and defensibility</p>
+  <h2>Scope checking exists. The whole record does not.</h2>
+  <table>
+    <tr><th>Step</th><th>Found in competitors’ public pages<br><span style="text-transform:none; letter-spacing:0; color:#ffffff90">ScopeAuditor, EasyScope, ScopeShift and others</span></th><th>ScopeGuard</th></tr>
+    <tr><td>Check a request against the scope</td><td class="green">Yes</td><td>Yes, each ask cites a numbered line checked by fixed rules R1–R5</td></tr>
+    <tr><td>Draft a priced change order</td><td class="green">Yes</td><td>Yes, priced in paise by code, GST only when it applies</td></tr>
+    <tr><td>Client approval link</td><td>Some</td><td>Single-use, hashed token, exact accepted text recorded</td></tr>
+    <tr><td>Hinglish and Tanglish client chat</td><td class="muted">Not found in our search</td><td>Yes, Roman and native scripts</td></tr>
+    <tr><td>Delivery, due date, reminders, proof file</td><td class="muted">Not found in our search</td><td>Yes, MSMED Act timeline and a hash-chained log</td></tr>
+    <tr><td>Published accuracy test</td><td class="muted">Not found in our search</td><td>Harness built; results due with Round 2</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:16px">Competitors are from search results; we have not yet tried their products, and we did not find one covering chat to payment, which is not proof that none exists. Defensibility is the workflow and each customer’s history of scopes, decisions and real hours, which makes their estimates better over time.</p>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>12 / 14</span></div>
+</section>
+
+<!-- 13. Roadmap -->
+<section class="slide">
+  <p class="kicker">12 · MVP execution roadmap to Round 2</p>
+  <h2>What will be live by 14 July 2027.</h2>
+  <div class="grid g4" style="gap:14px;">
+    <div class="glass card"><p class="kicker gold">By 28 Feb 2027</p><ul class="clean small muted"><li>Round 1 blueprint submitted</li><li>Survey results reported with n</li><li>Human-written test set started</li></ul></div>
+    <div class="glass card"><p class="kicker gold">March 2027</p><ul class="clean small muted"><li>Deploy: Vercel, Render, MongoDB Atlas</li><li>Password reset and email verification</li><li>Full 100-message test set, first published results</li></ul></div>
+    <div class="glass card"><p class="kicker gold">April–May 2027</p><ul class="clean small muted"><li>Pilot with freelancers from the survey</li><li>Measure real cost per check and hours error</li><li>Embedding retrieval for long agreements</li></ul></div>
+    <div class="glass card"><p class="kicker gold">June–July 2027</p><ul class="clean small muted"><li>Apply pilot feedback; fix pricing</li><li>Public GitHub repository</li><li>3-minute demo video, live URL</li></ul></div>
+  </div>
+  <div class="glass card" style="margin-top:18px;">
+    <h3>Already built and tested today</h3>
+    <p class="small muted" style="margin:0">Sign-up and sessions · projects with numbered lines · request splitting with quote checks · strict-JSON verdicts with rules R1–R5 and the agreement filter · PERT, history blend, bias and paise pricing with GST · single-use approval links · hash-chained log and proof file · agreement-to-payment records · evaluation harness with ablation. <span class="cyan">44 automated tests pass</span>, including the worked example and cross-user access checks.</p>
+  </div>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>13 / 14</span></div>
+</section>
+
+<!-- 14. Close -->
+<section class="slide" style="display:flex; flex-direction:column; justify-content:center;">
+  <p class="kicker">Summary</p>
+  <h1 style="font-size:58px; max-width:980px;">Every verdict and every rupee is traced to stored data, a fixed rule or a measured result. <span class="gold">Never to “the AI said so”.</span></h1>
+  <div class="grid g3" style="margin-top:36px; max-width:1000px;">
+    <div class="glass card"><p class="small muted" style="margin:0"><b style="color:#fff">Built:</b> working MVP, not yet deployed; paid plans are a waitlist.</p></div>
+    <div class="glass card"><p class="small muted" style="margin:0"><b style="color:#fff">Declared:</b> Express, Mongoose, Zod, Helmet, express-rate-limit, cookie-parser, bcryptjs (old hashes only), React, React Router, Vite, Fontsource fonts. Argon2id uses Node’s built-in crypto. Built with help from an AI coding assistant.</p></div>
+    <div class="glass card"><p class="small muted" style="margin:0"><b style="color:#fff">Contact:</b> <span class="fill">GitHub</span> <span class="fill">LinkedIn</span></p></div>
+  </div>
+  <div class="foot"><span>ScopeGuard · Venture Blueprint</span><span>14 / 14</span></div>
+</section>
+
+</body>
+</html>
