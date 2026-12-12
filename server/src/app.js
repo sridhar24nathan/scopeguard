@@ -14,8 +14,13 @@ import { normalise, scriptOf, markersIn, checkAsks, needsVerdict } from './split
 import { record } from './events.js';
 import { newLink, sha256, ist, approvalText } from './approval.js';
 import { blend, biasRatio, price, roundUpHalf } from './estimate.js';
-import { bm25 } from './lines.js';
+import { similarJobs } from './lines.js';
 import { getPaidRoutes } from './getpaid.js';
+import { readdirSync, readFileSync } from 'node:fs';
+
+// A change to any prompt must not reuse verdicts cached under the old one.
+const promptsDir = new URL('../prompts/', import.meta.url);
+export const PROMPT_VERSION = sha256(readdirSync(promptsDir).sort().map((f) => `${f}\n${readFileSync(new URL(f, promptsDir), 'utf8')}`).join('\n'));
 
 export const PLANS = { free: { projects: 1, checks: 10 }, pro: { projects: 15, checks: 300 } };
 
@@ -40,7 +45,7 @@ const projectShape = {
 };
 const month = () => new Date().toISOString().slice(0, 7);
 
-export function createApp({ checker, splitter, drafter, secureCookies = false, trustProxy = 0, authLimit = 20, baseUrl = 'http://localhost:5173' }) {
+export function createApp({ checker, splitter, drafter, secureCookies = false, trustProxy = 0, authLimit = 20, baseUrl = 'http://localhost:5173', aiVersion = '' }) {
   const app = express();
   app.set('trust proxy', trustProxy);
   app.use(helmet());
@@ -60,7 +65,8 @@ export function createApp({ checker, splitter, drafter, secureCookies = false, t
   const aiLimiter = limiter(60_000, 8, { keyGenerator: (req) => req.userId });
   // Per user or link as well as per IP.
   const aiIpLimiter = limiter(60_000, 24, { keyGenerator: (req) => ipKeyGenerator(req.ip) });
-  const emailLimiter = limiter(15 * 60_000, 10, { keyGenerator: (req) => String(req.body?.email ?? '').trim().toLowerCase() || ipKeyGenerator(req.ip) });
+  // Only failed logins count, so someone guessing cannot lock out the owner's correct login.
+  const emailLimiter = limiter(15 * 60_000, 10, { skipSuccessfulRequests: true, keyGenerator: (req) => String(req.body?.email ?? '').trim().toLowerCase() || ipKeyGenerator(req.ip) });
   const linkLimiter = limiter(15 * 60_000, 30, { keyGenerator: (req) => sha256(req.params.token) });
 
   const cookie = { httpOnly: true, sameSite: 'lax', secure: secureCookies, path: '/' };
@@ -186,8 +192,8 @@ export function createApp({ checker, splitter, drafter, secureCookies = false, t
     const clean = normalise(message);
     const revisionsUsed = await countRevisions(project);
     const accepted = await ChangeOrder.find({ owner: req.userId, status: 'accepted' }).sort({ decidedAt: -1 }).limit(200);
-    // The same message about the same facts gets the same stored answer, and is not charged again.
-    const cacheKey = sha256(JSON.stringify([clean, linesOf(project), revisionsUsed, accepted.map((o) => [o.id, o.actualHours ?? null])]));
+    // The same message about the same facts, prompts and model gets the same stored answer, and is not charged again.
+    const cacheKey = sha256(JSON.stringify([PROMPT_VERSION, aiVersion, clean,linesOf(project), revisionsUsed, accepted.map((o) => [o.id, o.actualHours ?? null])]));
     const previous = await Check.findOne({ owner: req.userId, project: project._id, cacheKey }).sort({ createdAt: -1 });
     if (previous) {
       const checks = await Check.find({ owner: req.userId, project: project._id, batch: previous.batch }).sort({ askId: 1 });
@@ -220,7 +226,7 @@ export function createApp({ checker, splitter, drafter, secureCookies = false, t
         const facts = { kind: ask.kind, revisionsUsed };
         // Citations are checked against the lines the model was shown.
         // The most similar finished jobs: shown to the model, and blended into its estimate.
-        const similar = bm25(history, ask.gist).slice(0, 5);
+        const similar = similarJobs(history, ask.gist).slice(0, 5);
         const raw = await checker({ lines: shown, message: ask.quote, gist: ask.gist, facts, past: similar.map(({ title, hours }) => ({ title, hours })) });
         const result = { ...ask, ...ground(raw, shown, facts), retrieval };
         if (result.verdict !== 'in_scope') {
@@ -234,7 +240,8 @@ export function createApp({ checker, splitter, drafter, secureCookies = false, t
       }
     } catch (e) {
       console.error('AI check failed:', e.message);
-      await User.updateOne({ _id: req.userId }, { $inc: { usageCount: -1 } });
+      // Refunded only in the month it was charged, and never below zero.
+      await User.updateOne({ _id: req.userId, usageMonth: current, usageCount: { $gt: 0 } }, { $inc: { usageCount: -1 } });
       throw fail(502, 'The AI check failed. It was not counted; please try again.');
     }
     const checks = await Check.insertMany(results.map((r) => ({ ...shared, ...r })));
@@ -274,7 +281,7 @@ export function createApp({ checker, splitter, drafter, secureCookies = false, t
     if (order.status !== 'draft') throw fail(409, 'Only drafts can be edited');
     const data = parse(orderShape, req.body);
     const project = await mine(Project, req, order.project);
-    order.set({ title: data.title, description: data.description, ...priced(data.hours, order.rate, req.user, project) });
+    order.set({ title: data.title, description: data.description, ...priced(data.hours, order.rate ?? project.hourlyRate, req.user, project) });
     res.json(await order.save());
   });
   // A4.4: what the job really took, used to correct later estimates.
@@ -289,11 +296,13 @@ export function createApp({ checker, splitter, drafter, secureCookies = false, t
   app.post('/api/change-orders/:id/send', auth, async (req, res) => {
     const order = await mine(ChangeOrder, req, req.params.id);
     if (!['draft', 'sent'].includes(order.status)) throw fail(409, 'This change order is already decided and locked');
+    const project = await mine(Project, req, order.project);
+    // Orders saved before prices were kept in paise are priced again here, so the client never sees a missing total.
+    if (!Number.isInteger(order.totalPaise)) order.set(priced(order.hours, order.rate ?? project.hourlyRate, req.user, project));
     const { url, stored } = newLink(baseUrl);
     const resent = order.status === 'sent';
     order.set({ status: 'sent', ...stored });
     await order.save();
-    const project = await mine(Project, req, order.project);
     await record(project, resent ? 'change_order_resent' : 'change_order_sent', { title: order.title, hours: order.hours, amount: order.amount });
     res.json({ ...order.toObject(), tokenHash: undefined, url });
   });
@@ -314,6 +323,8 @@ export function createApp({ checker, splitter, drafter, secureCookies = false, t
       quote: check?.quote || check?.message || '',
       cited: (check?.cited ?? []).map(({ id, type, text }) => ({ id, type, text })),
     };
+    // After acceptance, the client sees exactly the text they accepted, not one rebuilt from later edits.
+    if (order.acceptance?.text) return { ...view, text: order.acceptance.text, textHash: order.acceptance.textHash };
     return { ...view, text: approvalText(view), textHash: sha256(approvalText(view)) };
   };
   app.get('/api/share/:token', shareLimiter, linkLimiter, async (req, res) => {

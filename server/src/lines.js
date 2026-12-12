@@ -38,6 +38,22 @@ export function bm25(lines, query, k1 = 1.5, b = 0.75) {
   return lines.map((line, i) => [line, scores[i]]).filter(([, s]) => s > 0).sort((x, y) => y[1] - x[1]).map(([line]) => line);
 }
 
+// Common words that say nothing about the job itself.
+const FILLER = new Set(('the and for with from into this that our your you we us can also please need want make add change '
+  + 'create build new one more some all any its are was will should would could just like page site website project client').split(' '));
+export const keyWords = (s) => [...new Set(words(s).filter((w) => w.length > 2 && !FILLER.has(w)))];
+
+// A past job counts as similar only if it shares at least this share of the request's key words.
+export const MIN_SHARED = 0.3;
+export function similarJobs(jobs, query) {
+  const wanted = keyWords(query);
+  if (!wanted.length) return [];
+  return bm25(jobs, query).filter((job) => {
+    const has = new Set(keyWords(job.text));
+    return wanted.filter((w) => has.has(w)).length / wanted.length >= MIN_SHARED;
+  });
+}
+
 // Reciprocal Rank Fusion: score(line) = sum over the lists of 1 / (60 + rank).
 export function rrf(rankings) {
   const scores = new Map();

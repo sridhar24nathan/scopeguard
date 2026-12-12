@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 // No database or network needed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
 import bcrypt from 'bcryptjs';
 import { ground, createGroqChecker, createGroqJudge, createGroqSplitter, verdictSchema, agreementFilter } from '../src/ai.js';
+import { similarJobs } from '../src/lines.js';
 import { mark, unmark, hashPassword, checkPassword } from '../src/security.js';
 import { buildLines, rrf, selectLines } from '../src/lines.js';
 import { applyRules, nearestLines } from '../src/rules.js';
@@ -297,6 +299,21 @@ test('a rate-limited main model falls back to the smaller one', async () => {
   const judge = createGroqJudge({ apiKey: 'k', model: 'openai/gpt-oss-120b', fallbackModel: 'openai/gpt-oss-20b', fetchImpl: async (u, o) => { sent.push(JSON.parse(o.body).model); return answers.shift(); } });
   assert.equal((await judge({ lines, message: 'x' })).verdict, 'out_of_scope');
   assert.deepEqual(sent, ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']);
+});
+
+test('past jobs count as similar only when they share the key words of the request', () => {
+  const jobs = [
+    { text: 'Develop Android Application. Creation of a native Android app for the project, including UI design.', hours: 20 },
+    { text: 'Add UPI payment integration. UPI payment on the checkout page.', hours: 3 },
+  ];
+  assert.deepEqual(similarJobs(jobs, 'Change the contact form button color to green'), [], 'sharing "the" is not similarity');
+  assert.deepEqual(similarJobs(jobs, 'Add UPI payment to the booking form').map((j) => j.hours), [3]);
+  assert.deepEqual(similarJobs(jobs, 'please add'), [], 'filler words alone match nothing');
+});
+
+test('the verdict prompt treats an unnamed page count as a limit', () => {
+  const prompt = readFileSync(new URL('../prompts/scope-check.md', import.meta.url), 'utf8');
+  assert.match(prompt, /A count is a limit, not a description/);
 });
 
 test('API rejects unauthenticated, non-JSON and invalid requests', async (t) => {

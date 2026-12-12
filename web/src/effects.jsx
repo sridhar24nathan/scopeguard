@@ -44,7 +44,7 @@ export function Demo() {
   const shown = (n) => (stage >= n ? 'step on' : 'step');
   return (
     <figure className={stage === 1 ? 'demo scanning' : 'demo'}>
-      <figcaption><span>Example</span><span>{stage === 1 ? 'Checking scope…' : stage >= 4 ? 'Ready to send' : 'Incoming request'}</span></figcaption>
+      <figcaption><span><i className="dots" aria-hidden="true" />Example · scope check</span><span>{stage === 1 ? 'Checking scope…' : stage >= 4 ? 'Ready to send' : 'Incoming request'}</span></figcaption>
       <p className="bubble" aria-label={MESSAGE}>
         <span aria-hidden="true">“{MESSAGE.slice(0, typed)}<span className="hidden-text">{MESSAGE.slice(typed)}</span>”</span>
       </p>

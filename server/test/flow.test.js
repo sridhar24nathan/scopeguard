@@ -25,11 +25,13 @@ test('signup to accepted change order', { skip: !uri && 'set TEST_MONGODB_URI to
   const base = `http://localhost:${server.address().port}/api`;
   const client = () => {
     let cookie = '';
-    return async (path, method = 'GET', body) => {
+    const call = async (path, method = 'GET', body) => {
       const res = await fetch(base + path, { method, headers: { Cookie: cookie, ...(method !== 'GET' && { 'Content-Type': 'application/json' }) }, body: method === 'GET' ? undefined : JSON.stringify(body ?? {}) });
       cookie = res.headers.get('set-cookie')?.split(';')[0] ?? cookie;
       return { status: res.status, data: await res.json() };
     };
+    call.cookie = () => cookie;
+    return call;
   };
   const alice = client(), bob = client(), guest = client();
   const password = 'test-password-1';
@@ -50,7 +52,10 @@ test('signup to accepted change order', { skip: !uri && 'set TEST_MONGODB_URI to
   assert.deepEqual((await alice(`/projects/${project.data._id}`)).data.project.lines.map((l) => l.id), ['S1', 'E1', 'T1', 'T2']);
   const order = await alice(`/checks/${check.data._id}/change-order`, 'POST', { title: 'Payments', description: 'Add payments', hours: 4 });
   assert.equal(order.data.amount, 2000);
+  // An order saved before paise pricing is priced again when sent.
+  await ChangeOrder.collection.updateOne({ _id: new mongoose.Types.ObjectId(order.data._id) }, { $unset: { subtotalPaise: 1, gstPaise: 1, totalPaise: 1 } });
   const sent = await alice(`/change-orders/${order.data._id}/send`, 'POST');
+  assert.equal(sent.data.totalPaise, 200000);
   // Approval link: single use, replaced on resend, tick box and unchanged text required.
   const tokenOf = (r) => r.data.url.split('/share/')[1];
   assert.equal(sent.data.tokenHash, undefined);
@@ -71,6 +76,11 @@ test('signup to accepted change order', { skip: !uri && 'set TEST_MONGODB_URI to
   assert.equal(saved.acceptance.textHash, view.textHash);
   assert.match(saved.acceptance.atIst, /IST$/);
   assert.equal((await alice(`/projects/${project.data._id}`)).data.acceptedTotal, 2000);
+  // A later rename does not change what the client sees as accepted.
+  assert.equal((await alice(`/projects/${project.data._id}`, 'PUT', { ...body, name: 'Renamed site' })).status, 200);
+  const after = (await guest(`/share/${token1}`)).data;
+  assert.equal(after.textHash, view.textHash);
+  assert.doesNotMatch(after.text, /Renamed site/);
 
   // Every route that takes an ID refuses another user's.
   const pidOfAlice = project.data._id;
@@ -92,6 +102,14 @@ test('signup to accepted change order', { skip: !uri && 'set TEST_MONGODB_URI to
   assert.equal(repeated.data.cached, true);
   assert.equal(repeated.data.checks[0]._id, repeat.data.checks[0]._id);
   assert.equal((await alice('/me')).data.checksUsed, usedBefore + 1);
+  // A different model or filter setting does not reuse that answer.
+  const other = createApp({ checker, splitter, aiVersion: 'another-model|filter:off' }).listen(0);
+  t.after(() => { other.closeAllConnections(); other.close(); });
+  const fresh = await fetch(`http://localhost:${other.address().port}/api/projects/${pidOfAlice}/checks`, {
+    method: 'POST', headers: { Cookie: alice.cookie(), 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'one more thing' }),
+  }).then((r) => r.json());
+  assert.equal(fresh.cached, undefined);
+  assert.notEqual(fresh.checks[0]._id, repeat.data.checks[0]._id);
 
   // Revisions: only the owner counts them, and never past the limit.
   const rev = await bob('/projects', 'POST', { ...body, revisionLimit: 1 });

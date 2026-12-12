@@ -5,8 +5,10 @@ import { api } from './api.js';
 import { Session, useSession } from './session.js';
 import { Home, Pricing, Auth, Share } from './public.jsx';
 import { Dashboard, Project } from './app.jsx';
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/geist/400.css';
+import '@fontsource/geist/500.css';
+import '@fontsource/geist/600.css';
+import '@fontsource/geist-mono/400.css';
 import './styles.css';
 import { ClientPage, Evidence } from './getpaid.jsx';
 import { spotlight } from './effects.jsx';
@@ -22,7 +24,7 @@ function Header() {
   }
   return (
     <header>
-      <Link to="/" className="brand">ScopeGuard</Link>
+      <Link to="/" className="brand"><span className="mark" aria-hidden="true">S</span>ScopeGuard</Link>
       <nav>
         <Link to="/pricing">Pricing</Link>
         {user ? (<><Link to="/app">Projects</Link><button className="link" onClick={logout}>Log out</button></>)
@@ -40,6 +42,8 @@ const Private = ({ children }) => {
 // A new key on each address replays the page entrance.
 function Page({ children }) {
   const { pathname } = useLocation();
+  // The home page has the dark teal hero behind the header; every other page is light.
+  useEffect(() => { document.body.dataset.page = pathname === '/' ? 'home' : 'inner'; }, [pathname]);
   return <main key={pathname} onPointerMove={spotlight}>{children}</main>;
 }
 

@@ -16,5 +16,6 @@ const app = createApp({
   secureCookies: NODE_ENV === 'production',
   trustProxy: Number(TRUST_PROXY),
   baseUrl: BASE_URL || 'http://localhost:5173',
+  aiVersion: `${GROQ_MODEL}|filter:${AGREEMENT_FILTER}`,
 });
 app.listen(PORT, () => console.log(`ScopeGuard API on port ${PORT}`));
