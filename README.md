@@ -1,7 +1,7 @@
 # ScopeGuard
 
 For Indian freelancers and small web agencies: check each client message against the agreed scope, send a priced change order, and keep a record the client accepted.
-Abstract: [docs/ABSTRACT.md](docs/ABSTRACT.md). Research: [docs/RESEARCH.md](docs/RESEARCH.md). Plan: [PLAN.md](PLAN.md).
+Abstract: [docs/ABSTRACT.md](docs/ABSTRACT.md). Research: [docs/RESEARCH.md](docs/RESEARCH.md). Specification: [docs/SPEC.md](docs/SPEC.md). Plan: [PLAN.md](PLAN.md).
 
 **Status:** working MVP, not yet deployed. Paid plans are a waitlist; no payments are taken. AI accuracy is not yet measured on real messages.
 
